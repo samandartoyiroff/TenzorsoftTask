@@ -1,6 +1,7 @@
 package uz.tuit.tenzorsoft.service;
 
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import uz.tuit.tenzorsoft.dto.request.ProductCreateDto;
 import uz.tuit.tenzorsoft.dto.request.ProductUpdateDto;
 import uz.tuit.tenzorsoft.dto.response.ProductResponseDto;
@@ -12,7 +13,7 @@ public interface ProductService {
 
     ProductResponseDto updateProduct(Long id, @Valid ProductUpdateDto productUpdateDto);
 
-    List<ProductResponseDto> findAll(int page, int size);
+    Page<ProductResponseDto> findAll(int page, int size);
 
     ProductResponseDto findById(Long id);
 

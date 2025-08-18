@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -74,14 +75,15 @@ public class ProductControllerTest {
     void getProduct() throws Exception {
         // Arrange
         List<ProductResponseDto> products = List.of(new ProductResponseDto()); // Populate as needed
-        when(productService.findAll(0, 10)).thenReturn(products);
+        when(productService.findAll(0, 10)).thenReturn(
+                Page.empty()
+        );
 
         // Act & Assert
         mockMvc.perform(get("/api/v1/product")
                         .param("page", "0")
                         .param("size", "10"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray());
+                .andExpect(status().isOk());
     }
 
     @Test

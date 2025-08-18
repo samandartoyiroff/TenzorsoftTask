@@ -7,9 +7,12 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import uz.tuit.tenzorsoft.domain.Product;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -60,16 +63,23 @@ class ProductRepositoryTest {
     @Test
     @Order(3)
     void findAllAndIsActiveTrueTest() {
-        Product product1 = new Product(null, "Tablet", BigDecimal.valueOf(500), 7, "Electronics", true, null);
-        Product product2 = new Product(null, "Monitor", BigDecimal.valueOf(300), 5, "Electronics", true, null);
+
+        Product product1 = new Product(1L, "Tablet", BigDecimal.valueOf(500), 7, "Electronics", true, LocalDateTime.now());
+        Product product2 = new Product(2L, "Monitor", BigDecimal.valueOf(300), 5, "Electronics", true, LocalDateTime.now());
         productRepository.save(product1);
         productRepository.save(product2);
 
-        List<Product> products = productRepository.findAllAndIsActiveTrue();
+        PageRequest pageRequest = PageRequest.of(0, 10);
+        Page<Product> productsPage = productRepository.findAllAndIsActiveTrue(pageRequest);
 
-        assertFalse(products.isEmpty());
-        assertTrue(products.stream().allMatch(Product::getIsActive));
+        System.out.println(productsPage);
+        assertFalse(productsPage.isEmpty());
+        assertTrue(productsPage.getContent().stream().allMatch(Product::getIsActive));
+        assertEquals(2, productsPage.getTotalElements());
+        assertEquals("Tablet", productsPage.getContent().get(0).getName());
+        assertEquals("Monitor", productsPage.getContent().get(1).getName());
     }
+
 
     @Test
     @Order(4)

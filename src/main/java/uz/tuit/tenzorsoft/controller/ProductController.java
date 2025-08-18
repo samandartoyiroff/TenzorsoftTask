@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import uz.tuit.tenzorsoft.dto.request.ProductCreateDto;
@@ -40,12 +41,12 @@ public class ProductController {
 
     @Operation(summary = "Get all products", description = "Fetches a paginated list of products.")
     @GetMapping
-    public ResponseEntity<?> getProduct(
+    public Page<ProductResponseDto> getProduct(
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "size", defaultValue = "10") int size
     ) {
-        List<ProductResponseDto> all = productService.findAll(page, size);
-        return ResponseEntity.ok(all);
+        return productService.findAll(page, size);
+
     }
 
     @Operation(summary = "Get product by ID", description = "Fetches details of a product by its ID.")

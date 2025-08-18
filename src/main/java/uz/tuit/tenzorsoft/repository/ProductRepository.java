@@ -1,6 +1,8 @@
 package uz.tuit.tenzorsoft.repository;
 
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -12,7 +14,7 @@ import java.util.Optional;
 public interface ProductRepository extends JpaRepository<Product,Long> {
 
     @Query("from Product p where p.isActive")
-    List<Product> findAllAndIsActiveTrue();
+    Page<Product> findAllAndIsActiveTrue(PageRequest pageRequest);
 
     @Query("from Product p where p.isActive and p.id =:id")
     Optional<Product> findByIdAndIsActiveTrue(Long id);

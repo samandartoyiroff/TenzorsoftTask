@@ -12,10 +12,7 @@ import uz.tuit.tenzorsoft.domain.Product;
 import uz.tuit.tenzorsoft.dto.request.OrderCreateDto;
 import uz.tuit.tenzorsoft.dto.request.OrderItemCreateDto;
 import uz.tuit.tenzorsoft.dto.response.OrderResponseDto;
-import uz.tuit.tenzorsoft.exception.DuplicateProductInOrderException;
-import uz.tuit.tenzorsoft.exception.InsufficientStockException;
-import uz.tuit.tenzorsoft.exception.OrderNotFoundException;
-import uz.tuit.tenzorsoft.exception.QuantityConflictException;
+import uz.tuit.tenzorsoft.exception.*;
 import uz.tuit.tenzorsoft.mapper.OrderMapper;
 import uz.tuit.tenzorsoft.model.OrderStatus;
 import uz.tuit.tenzorsoft.repository.OrderRepository;
@@ -260,6 +257,38 @@ class OrderServiceImplTest {
 
         Mockito.verify(productRepository).save(product);
         Mockito.verify(orderRepository).save(order);
+    }
+
+    @Test
+    @DisplayName("Buyurtma allaqachon CANCELLLED hoatiga test")
+    void orderAlreadyCancelled() {
+        Long orderId = 1L;
+
+        Product product = new Product();
+        product.setId(10L);
+        product.setName("Phone");
+        product.setStock(5);
+        product.setIsActive(true);
+
+        OrderItem orderItem = new OrderItem();
+        orderItem.setId(100L);
+        orderItem.setProduct(product);
+        orderItem.setQuantity(3);
+
+        Order order = new Order();
+        order.setId(orderId);
+        order.setStatus(OrderStatus.CANCELLED);
+        order.setOrderItems(List.of(orderItem));
+
+        Mockito.when(orderRepository.save(order)).thenReturn(order);
+
+        Order savedOrder = orderRepository.save(order);
+
+        Mockito.when(orderRepository.findById(orderId)).thenReturn(Optional.of(savedOrder));
+
+        Optional<Order> optionalOrder = orderRepository.findById(orderId);
+        assertTrue(optionalOrder.isPresent());
+        assertThrows(OrderAlreadyCancelledException.class, () -> orderService.cancelOrder(orderId));
     }
 
 

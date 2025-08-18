@@ -4,6 +4,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import uz.tuit.tenzorsoft.domain.Product;
 import uz.tuit.tenzorsoft.dto.request.ProductCreateDto;
 import uz.tuit.tenzorsoft.dto.request.ProductUpdateDto;
@@ -15,7 +17,6 @@ import uz.tuit.tenzorsoft.repository.ProductRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -166,69 +167,67 @@ class ProductServiceImplTest {
     @Test
     @DisplayName("findAll: mavjud mahsulotlar ro‘yxatini qaytaradi")
     void findAllReturnsMappedProductsWhenProductsExist() {
-        Product product1 = new Product(1L, "Phone", BigDecimal.valueOf(1000), 10,"Electronics",  true,LocalDateTime.now());
-        Product product2 = new Product(2L, "Laptop", BigDecimal.valueOf(2000), 5,"Electronics", true, LocalDateTime.now());
+        Product product1 = new Product(1L, "Phone", BigDecimal.valueOf(1000), 10,
+                "Electronics", true, LocalDateTime.now());
+        Product product2 = new Product(2L, "Laptop", BigDecimal.valueOf(2000), 5,
+                "Electronics", true, LocalDateTime.now());
 
-        List<Product> productList = List.of(product1, product2);
+        ProductResponseDto dto1 = new ProductResponseDto(1L, "Phone", BigDecimal.valueOf(1000), 10,
+                "Electronics", true, LocalDateTime.now());
+        ProductResponseDto dto2 = new ProductResponseDto(2L, "Laptop", BigDecimal.valueOf(2000), 5,
+                "Electronics", true, LocalDateTime.now());
 
-        ProductResponseDto dto1 = new ProductResponseDto();
-        dto1.setId(1L);
-        dto1.setName("Phone");
-        dto1.setPrice(BigDecimal.valueOf(1000));
-        dto1.setCategory("Electronics");
-        dto1.setStock(10);
-        dto1.setIsActive(true);
-        dto1.setCreatedAt(LocalDateTime.now());
+        PageRequest pageRequest = PageRequest.of(0, 10);
+        Page<Product> productPage = new org.springframework.data.domain.PageImpl<>(List.of(product1, product2), pageRequest, 2);
+        Page<ProductResponseDto> dtoPage = new org.springframework.data.domain.PageImpl<>(List.of(dto1, dto2), pageRequest, 2);
 
-        ProductResponseDto dto2 = new ProductResponseDto();
-        dto2.setId(2L);
-        dto2.setName("Laptop");
-        dto2.setPrice(BigDecimal.valueOf(2000));
-        dto2.setCategory("Electronics");
-        dto2.setStock(5);
-        dto2.setIsActive(true);
-        dto2.setCreatedAt(LocalDateTime.now());
+        when(productRepository.findAllAndIsActiveTrue(pageRequest)).thenReturn(productPage);
+        when(productMapper.toDto(product1)).thenReturn(dto1);
+        when(productMapper.toDto(product2)).thenReturn(dto2);
 
-        when(productRepository.findAllAndIsActiveTrue()).thenReturn(productList);
-        when(productMapper.toDtoList(productList)).thenReturn(List.of(dto1, dto2));
-
-        List<ProductResponseDto> result = productService.findAll(0, 10);
+        Page<ProductResponseDto> result = productService.findAll(0, 10);
 
         assertNotNull(result);
-        assertEquals(2, result.size());
-        assertEquals("Phone", result.get(0).getName());
-        assertEquals("Laptop", result.get(1).getName());
-        assertTrue(result.get(0).getIsActive());
-        assertNotNull(result.get(0).getCreatedAt());
+        assertEquals(2, result.getContent().size());
+        assertEquals("Phone", result.getContent().get(0).getName());
+        assertEquals("Laptop", result.getContent().get(1).getName());
+        assertTrue(result.getContent().get(0).getIsActive());
+        assertNotNull(result.getContent().get(0).getCreatedAt());
     }
 
     @Test
-    @DisplayName("findAll: mahsulotlar mavjud bo‘lmasa bo‘sh list qaytadi")
-    void findAllReturnsEmptyListWhenNoProductsExist() {
-        when(productRepository.findAllAndIsActiveTrue()).thenReturn(Collections.emptyList());
-        when(productMapper.toDtoList(Collections.emptyList())).thenReturn(Collections.emptyList());
+    @DisplayName("findAll: mahsulotlar mavjud bo‘lmasa bo‘sh Page qaytaradi")
+    void findAllReturnsEmptyPageWhenNoProductsExist() {
+        PageRequest pageRequest = PageRequest.of(0, 10);
+        Page<Product> emptyPage = Page.empty(pageRequest);
 
-        List<ProductResponseDto> result = productService.findAll(0, 10);
+        when(productRepository.findAllAndIsActiveTrue(pageRequest)).thenReturn(emptyPage);
+
+        Page<ProductResponseDto> result = productService.findAll(0, 10);
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
     }
 
     @Test
-    @DisplayName("findAll: page va size parametrlari e’tiborga olinmaydi")
-    void findAllIgnoresPageAndSizeParams() {
-        Product product1 = new Product(1L, "Phone", BigDecimal.valueOf(1000), 10,"Electronics",  true,LocalDateTime.now());
-        List<Product> productList = List.of(product);
+    @DisplayName("findAll: page va size parametrlari e’tiborga olinadi")
+    void findAllRespectsPageAndSizeParams() {
+        Product product = new Product(1L, "Tablet", BigDecimal.valueOf(500), 23,
+                "Electronics", true, LocalDateTime.now());
 
-        ProductResponseDto dto = new ProductResponseDto(1L, "Tablet", BigDecimal.valueOf(500),23, "Electronics",true, LocalDateTime.now());
+        ProductResponseDto dto = new ProductResponseDto(1L, "Tablet", BigDecimal.valueOf(500), 23,
+                "Electronics", true, LocalDateTime.now());
 
-        when(productRepository.findAllAndIsActiveTrue()).thenReturn(productList);
-        when(productMapper.toDtoList(productList)).thenReturn(List.of(dto));
+        PageRequest pageRequest = PageRequest.of(2, 5);
+        Page<Product> productPage = new org.springframework.data.domain.PageImpl<>(List.of(product), pageRequest, 1);
 
-        List<ProductResponseDto> result = productService.findAll(2, 5);
+        when(productRepository.findAllAndIsActiveTrue(pageRequest)).thenReturn(productPage);
+        when(productMapper.toDto(product)).thenReturn(dto);
 
-        assertEquals(1, result.size());
-        assertEquals("Tablet", result.get(0).getName());
+        Page<ProductResponseDto> result = productService.findAll(2, 5);
+
+        assertEquals(1, result.getContent().size());
+        assertEquals("Tablet", result.getContent().get(0).getName());
     }
 
     // Find By Id

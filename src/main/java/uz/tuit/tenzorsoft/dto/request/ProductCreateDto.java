@@ -3,6 +3,7 @@ package uz.tuit.tenzorsoft.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import uz.tuit.tenzorsoft.annotations.NotZero;
 
 import java.math.BigDecimal;
 
@@ -17,9 +18,11 @@ public class ProductCreateDto {
     private String name;
 
     @NotNull
+    @NotZero
     private BigDecimal price;
 
     @NotNull
+    @NotZero
     private Integer stock;
 
     @NotNull

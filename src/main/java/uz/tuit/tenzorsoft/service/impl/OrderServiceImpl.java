@@ -2,6 +2,7 @@ package uz.tuit.tenzorsoft.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,10 +12,7 @@ import uz.tuit.tenzorsoft.domain.Product;
 import uz.tuit.tenzorsoft.dto.request.OrderCreateDto;
 import uz.tuit.tenzorsoft.dto.request.OrderItemCreateDto;
 import uz.tuit.tenzorsoft.dto.response.OrderResponseDto;
-import uz.tuit.tenzorsoft.exception.DuplicateProductInOrderException;
-import uz.tuit.tenzorsoft.exception.InsufficientStockException;
-import uz.tuit.tenzorsoft.exception.OrderNotFoundException;
-import uz.tuit.tenzorsoft.exception.QuantityConflictException;
+import uz.tuit.tenzorsoft.exception.*;
 import uz.tuit.tenzorsoft.mapper.OrderMapper;
 import uz.tuit.tenzorsoft.model.OrderStatus;
 import uz.tuit.tenzorsoft.repository.OrderRepository;
@@ -36,6 +34,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "products", allEntries = true)
     public OrderResponseDto createOrder(OrderCreateDto orderCreateDto) {
 
         try {
@@ -125,10 +124,14 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "products", allEntries = true)
     public OrderResponseDto cancelOrder(Long id) {
 
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new OrderNotFoundException("Order not found with id: " + id));
+        if (order.getStatus().equals(OrderStatus.CANCELLED)) {
+            throw new OrderAlreadyCancelledException("Order already cancelled!");
+        }
 
         for (OrderItem orderItem : order.getOrderItems()) {
 
