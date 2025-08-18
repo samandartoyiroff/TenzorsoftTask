@@ -53,11 +53,19 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorMessage);
     }
 
-     @ExceptionHandler(QuantityConflictException.class)
+    @ExceptionHandler(QuantityConflictException.class)
     public ResponseEntity<?> handleQuantityConflict(QuantityConflictException ex) {
         ErrorMessage errorMessage = new ErrorMessage("409", ex.getMessage(), HttpStatus.CONFLICT);
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorMessage);
     }
+
+    @ExceptionHandler(ProductAlreadyExistException.class)
+    public ResponseEntity<?> handleProductConflict(ProductAlreadyExistException ex) {
+        ErrorMessage errorMessage = new ErrorMessage("409", ex.getMessage(), HttpStatus.CONFLICT);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorMessage);
+    }
+
+
 
 
 

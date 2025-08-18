@@ -3,20 +3,23 @@ package uz.tuit.tenzorsoft.service;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import uz.tuit.tenzorsoft.dto.request.OrderCreateDto;
+import uz.tuit.tenzorsoft.dto.response.OrderResponseDto;
 import uz.tuit.tenzorsoft.model.OrderStatus;
 
+import java.util.List;
+
 public interface OrderService {
-    ResponseEntity<?> createOrder(@Valid OrderCreateDto orderCreateDto);
+    OrderResponseDto createOrder(@Valid OrderCreateDto orderCreateDto);
 
-    ResponseEntity<?> findAllOrders();
+    List<OrderResponseDto> findAllOrders();
 
-    ResponseEntity<?> findById(Long id);
+    OrderResponseDto findById(Long id);
 
-    ResponseEntity<?> cancelOrder(Long id);
+    OrderResponseDto cancelOrder(Long id);
 
-    ResponseEntity<?> changeStatus(Long id, OrderStatus status);
+    OrderResponseDto changeStatus(Long id, OrderStatus status);
 
-    ResponseEntity<?> getUserOrders(String email);
+    List<OrderResponseDto> getUserOrders(String email);
 
 
 }

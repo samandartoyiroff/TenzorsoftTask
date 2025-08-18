@@ -10,6 +10,7 @@ import uz.tuit.tenzorsoft.domain.OrderItem;
 import uz.tuit.tenzorsoft.domain.Product;
 import uz.tuit.tenzorsoft.dto.request.OrderCreateDto;
 import uz.tuit.tenzorsoft.dto.request.OrderItemCreateDto;
+import uz.tuit.tenzorsoft.dto.response.OrderResponseDto;
 import uz.tuit.tenzorsoft.exception.DuplicateProductInOrderException;
 import uz.tuit.tenzorsoft.exception.InsufficientStockException;
 import uz.tuit.tenzorsoft.exception.OrderNotFoundException;
@@ -21,10 +22,7 @@ import uz.tuit.tenzorsoft.repository.ProductRepository;
 import uz.tuit.tenzorsoft.service.OrderService;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -38,8 +36,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public ResponseEntity<?> createOrder(OrderCreateDto orderCreateDto) {
-        log.info("CreateOrder API called with customerEmail: {}", orderCreateDto.getCustomerEmail());
+    public OrderResponseDto createOrder(OrderCreateDto orderCreateDto) {
 
         try {
             List<OrderItemCreateDto> listOrderItem = orderCreateDto.getListOrderItem();
@@ -100,7 +97,7 @@ public class OrderServiceImpl implements OrderService {
             orderRepository.save(order);
 
             log.info("Order created successfully with id: {}", order.getId());
-            return ResponseEntity.ok().body(orderMapper.toDto(order));
+            return orderMapper.toDto(order);
         } catch (Exception e) {
             log.error("Error in createOrder API: {}", e.getMessage(), e);
             throw e;
@@ -108,55 +105,73 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public ResponseEntity<?> findAllOrders() {
-        log.info("findAllOrders API called");
+    public List<OrderResponseDto> findAllOrders() {
+
         List<Order> orders = orderRepository.findAll();
-        log.info("Returning {} orders", orders.size());
-        return ResponseEntity.ok().body(orderMapper.toListDto(orders));
+        log.info("Bu yerda barcha orderlar retrn qilinyapti");
+        return orderMapper.toListDto(orders);
+
     }
 
     @Override
-    public ResponseEntity<?> findById(Long id) {
-        log.info("findById API called with id: {}", id);
+    public OrderResponseDto findById(Long id) {
+
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new OrderNotFoundException("Order not found with id: " + id));
-        log.info("Order found with id: {}", id);
-        return ResponseEntity.ok().body(orderMapper.toDto(order));
+        log.info("Order id boyicha topilyapti");
+        return orderMapper.toDto(order);
+
     }
 
     @Override
     @Transactional
-    public ResponseEntity<?> cancelOrder(Long id) {
-        log.info("cancelOrder API called with id: {}", id);
+    public OrderResponseDto cancelOrder(Long id) {
+
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new OrderNotFoundException("Order not found with id: " + id));
+
+        for (OrderItem orderItem : order.getOrderItems()) {
+
+            if(orderItem.getProduct()!=null){
+                Optional<Product> optionalProduct = productRepository.findByIdAndIsActiveTrue(orderItem.getProduct().getId());
+                if (optionalProduct.isPresent()) {
+                    Product product = optionalProduct.get();
+                    product.setStock(product.getStock() + orderItem.getQuantity());
+                    productRepository.save(product);
+                }
+            }
+        }
+
         order.setStatus(OrderStatus.CANCELLED);
         orderRepository.save(order);
-        log.info("Order cancelled successfully with id: {}", id);
-        return ResponseEntity.ok().body(orderMapper.toDto(order));
+        log.info("Order bekor qilindi va orderdagi amountlar productga qo'shildi");
+        return orderMapper.toDto(order);
+
     }
 
     @Override
     @Transactional
-    public ResponseEntity<?> changeStatus(Long id, OrderStatus status) {
-        log.info("changeStatus API called with id: {} and status: {}", id, status);
+    public OrderResponseDto changeStatus(Long id, OrderStatus status) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new OrderNotFoundException("Order not found with id: " + id));
+        OrderStatus oldStatus = order.getStatus();
         if (!order.getStatus().equals(OrderStatus.PENDING)) {
-            log.warn("Cannot change status, order not PENDING: {}", id);
+            log.warn("Orderning statusi PENDING emasligi uchun o'zgartirishda xatolik sodir bo'ldi");
             throw new RuntimeException("Order status not PENDING");
         }
         order.setStatus(status);
         orderRepository.save(order);
-        log.info("Order status changed successfully for id: {} to status: {}", id, status);
-        return ResponseEntity.ok().body(orderMapper.toDto(order));
+        log.info("Orderning status {} dan {} ga  o'zgardi", oldStatus, order.getStatus());
+        return orderMapper.toDto(order);
+
     }
 
     @Override
-    public ResponseEntity<?> getUserOrders(String email) {
-        log.info("getUserOrders API called with email: {}", email);
+    public List<OrderResponseDto> getUserOrders(String email) {
+
         List<Order> orders = orderRepository.findByCustomerEmail(email);
-        log.info("Returning {} orders for user: {}", orders.size(), email);
-        return ResponseEntity.ok().body(orderMapper.toListDto(orders));
+        log.info("Email {} bo'lgan userni barcha orderlari return qilindi", email);
+        return orderMapper.toListDto(orders);
+
     }
 }

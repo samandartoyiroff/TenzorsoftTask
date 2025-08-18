@@ -2,18 +2,23 @@ package uz.tuit.tenzorsoft.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uz.tuit.tenzorsoft.domain.Product;
 import uz.tuit.tenzorsoft.dto.request.ProductCreateDto;
 import uz.tuit.tenzorsoft.dto.request.ProductUpdateDto;
+import uz.tuit.tenzorsoft.dto.response.ProductResponseDto;
+import uz.tuit.tenzorsoft.exception.ProductAlreadyExistException;
 import uz.tuit.tenzorsoft.exception.ProductNotFoundException;
 import uz.tuit.tenzorsoft.mapper.ProductMapper;
 import uz.tuit.tenzorsoft.repository.ProductRepository;
 import uz.tuit.tenzorsoft.service.ProductService;
 
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -25,8 +30,11 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public ResponseEntity<?> saveProduct(ProductCreateDto productCreateDto) {
-        log.info("Creating new product: name={}, category={}", productCreateDto.getName(), productCreateDto.getCategory());
+    @CacheEvict(value = "products", allEntries = true)
+    public ProductResponseDto saveProduct(ProductCreateDto productCreateDto) {
+
+        Optional<Product> optionalProduct = productRepository.findByName(productCreateDto.getName());
+        if (optionalProduct.isPresent()) throw new ProductAlreadyExistException("Product with name " + productCreateDto.getName() + " already exists");
 
         Product product = new Product();
         product.setName(productCreateDto.getName());
@@ -35,18 +43,24 @@ public class ProductServiceImpl implements ProductService {
         product.setStock(productCreateDto.getStock());
 
         Product save = productRepository.save(product);
-        log.info("Product created successfully with id={}", save.getId());
-        return ResponseEntity.ok().body(productMapper.toDto(save));
+        log.info("Yangi {} nomli mahsulot qo'shildi", save.getName());
+        return productMapper.toDto(save);
+
     }
 
     @Override
     @Transactional
-    public ResponseEntity<?> updateProduct(Long id, ProductUpdateDto productUpdateDto) {
-        log.info("Updating product with id={}", id);
+    @CacheEvict(value = "products", key = "#id", allEntries = true)
+    public ProductResponseDto updateProduct(Long id, ProductUpdateDto productUpdateDto) {
+
+        Optional<Product> optionalProduct = productRepository.findByName(productUpdateDto.getName());
+        if(optionalProduct.isPresent() && !optionalProduct.get().getId().equals(id)) {
+            throw new ProductAlreadyExistException("Product with name " + productUpdateDto.getName() + " already exists");
+        }
 
         Product product = productRepository.findByIdAndIsActiveTrue(id)
                 .orElseThrow(() -> {
-                    log.warn("Product not found with id={}", id);
+                    log.warn("Id si {} bo'lgan product topilmadi", id);
                     return new ProductNotFoundException("Product not found with id: " + id);
                 });
 
@@ -56,53 +70,52 @@ public class ProductServiceImpl implements ProductService {
         product.setStock(productUpdateDto.getStock());
 
         Product save = productRepository.save(product);
-        log.info("Product updated successfully with id={}", save.getId());
-        return ResponseEntity.ok().body(productMapper.toDto(save));
+        log.info("Id si {} bo'lgan {} nomli product o'zgartirildi", save.getId(), save.getName());
+        return productMapper.toDto(save);
     }
 
     @Override
-    public ResponseEntity<?> findAll(int page, int size) {
-        log.info("Fetching all active products");
-        List<Product> all = productRepository.findAllAndIsActiveTrue();
-        log.info("Total products fetched: {}", all.size());
-        return ResponseEntity.ok().body(productMapper.toDto(all));
+    @Cacheable(value = "products")
+    public List<ProductResponseDto> findAll(int page, int size) {
+
+        List<Product> products = productRepository.findAllAndIsActiveTrue();
+        log.info("Barcha mahsulotlar return qilindi");
+        return productMapper.toDtoList(products);
     }
 
     @Override
-    public ResponseEntity<?> findById(Long id) {
-        log.info("Fetching product with id={}", id);
+    public ProductResponseDto findById(Long id) {
 
         Product product = productRepository.findByIdAndIsActiveTrue(id)
                 .orElseThrow(() -> {
-                    log.warn("Product not found with id={}", id);
+                    log.warn("Id si {} bo'lgan mahsulot topilmadi", id);
                     return new ProductNotFoundException("Product not found with id: " + id);
                 });
-
-        log.info("Product found with id={}", id);
-        return ResponseEntity.ok().body(productMapper.toDto(product));
+        return productMapper.toDto(product);
     }
 
     @Override
-    public ResponseEntity<?> delete(Long id) {
-        log.info("Deleting product with id={}", id);
+    @CacheEvict(value = "products", key = "#id", allEntries = true)
+    public ProductResponseDto delete(Long id) {
 
         Product product = productRepository.findByIdAndIsActiveTrue(id)
                 .orElseThrow(() -> {
-                    log.warn("Product not found with id={}", id);
+                    log.warn("Id si {} bo'lgan mahsulot topilmadi", id);
                     return new ProductNotFoundException("Product not found with id: " + id);
                 });
 
         product.setIsActive(false);
         productRepository.save(product);
-        log.info("Product soft-deleted with id={}", id);
-        return ResponseEntity.ok().body(productMapper.toDto(product));
+        log.info("Mahsulot o'chirildi");
+        return productMapper.toDto(product);
     }
 
     @Override
-    public ResponseEntity<?> search(String name, String category) {
-        log.info("Searching products with name={} and category={}", name, category);
-        List<Product> products = productRepository.searchProductByCategoryIgnoreCaseAndNameIgnoreCase(category, name);
-        log.info("Products found: {}", products.size());
-        return ResponseEntity.ok().body(productMapper.toDto(products));
+    public List<ProductResponseDto> search(String name, String category) {
+        List<Product> products = productRepository.searchProduct(category, name);
+        System.out.println(products);
+        log.info("Mahsulotlar search orqali topildi");
+        return productMapper.toDtoList(products);
+
     }
 }

@@ -13,10 +13,10 @@
         <file>logs/tenzorsoft.log</file>
 
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <!-- Har fayl maksimal 10MB -->
+            <!-- Har fayl maksimal 1MB -->
             <maxFileSize>1MB</maxFileSize>
             <!-- 5 ta eski fayl saqlanadi -->
-            <maxHistory>5</maxHistory>
+            <maxHistory>100</maxHistory>
             <fileNamePattern>logs/tenzorsoft.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
         </rollingPolicy>
 
@@ -31,7 +31,6 @@
         <appender-ref ref="FILE"/>
     </root>
 
-    <!-- Spring va Hibernate log darajalari -->
     <logger name="org.springframework" level="INFO"/>
     <logger name="org.hibernate.SQL" level="DEBUG"/>
     <logger name="org.flywaydb" level="INFO"/>

@@ -1,21 +1,23 @@
 package uz.tuit.tenzorsoft.service;
 
 import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
 import uz.tuit.tenzorsoft.dto.request.ProductCreateDto;
 import uz.tuit.tenzorsoft.dto.request.ProductUpdateDto;
+import uz.tuit.tenzorsoft.dto.response.ProductResponseDto;
+
+import java.util.List;
 
 public interface ProductService {
-    ResponseEntity<?> saveProduct(@Valid ProductCreateDto productCreateDto);
+    ProductResponseDto saveProduct(@Valid ProductCreateDto productCreateDto);
 
-    ResponseEntity<?> updateProduct(Long id, @Valid ProductUpdateDto productUpdateDto);
+    ProductResponseDto updateProduct(Long id, @Valid ProductUpdateDto productUpdateDto);
 
-    ResponseEntity<?> findAll(int page, int size);
+    List<ProductResponseDto> findAll(int page, int size);
 
-    ResponseEntity<?> findById(Long id);
+    ProductResponseDto findById(Long id);
 
-    ResponseEntity<?> delete(Long id);
+    ProductResponseDto delete(Long id);
 
-    ResponseEntity<?> search(String name, String category);
+    List<ProductResponseDto> search(String name, String category);
 
 }

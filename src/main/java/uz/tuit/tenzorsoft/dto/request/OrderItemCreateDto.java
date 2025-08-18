@@ -22,4 +22,9 @@ public class OrderItemCreateDto {
     @NotNull
     private BigDecimal unitPrice;
 
+    public OrderItemCreateDto(long id, int quantity, BigDecimal bigDecimal) {
+        this.productId = id;
+        this.quantity = quantity;
+        this.unitPrice = bigDecimal;
+    }
 }

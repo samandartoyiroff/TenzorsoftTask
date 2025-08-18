@@ -8,7 +8,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import uz.tuit.tenzorsoft.dto.request.ProductCreateDto;
 import uz.tuit.tenzorsoft.dto.request.ProductUpdateDto;
+import uz.tuit.tenzorsoft.dto.response.ProductResponseDto;
 import uz.tuit.tenzorsoft.service.ProductService;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -21,7 +24,8 @@ public class ProductController {
     @Operation(summary = "Add a new product", description = "Creates a new product using the provided details.")
     @PostMapping
     public ResponseEntity<?> addProduct(@RequestBody @Valid ProductCreateDto productCreateDto) {
-        return productService.saveProduct(productCreateDto);
+        ProductResponseDto productResponseDto = productService.saveProduct(productCreateDto);
+        return ResponseEntity.ok(productResponseDto);
     }
 
     @Operation(summary = "Update a product", description = "Updates product information by ID.")
@@ -30,7 +34,8 @@ public class ProductController {
             @RequestBody @Valid ProductUpdateDto productUpdateDto,
             @PathVariable(name = "id") Long id
     ) {
-        return productService.updateProduct(id, productUpdateDto);
+        ProductResponseDto productResponseDto = productService.updateProduct(id, productUpdateDto);
+        return ResponseEntity.ok(productResponseDto);
     }
 
     @Operation(summary = "Get all products", description = "Fetches a paginated list of products.")
@@ -39,7 +44,8 @@ public class ProductController {
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "size", defaultValue = "10") int size
     ) {
-        return productService.findAll(page, size);
+        List<ProductResponseDto> all = productService.findAll(page, size);
+        return ResponseEntity.ok(all);
     }
 
     @Operation(summary = "Get product by ID", description = "Fetches details of a product by its ID.")
@@ -47,7 +53,8 @@ public class ProductController {
     public ResponseEntity<?> getProductById(
             @PathVariable(name = "id") Long id
     ) {
-        return productService.findById(id);
+        ProductResponseDto byId = productService.findById(id);
+        return ResponseEntity.ok(byId);
     }
 
     @Operation(summary = "Delete a product", description = "Deletes a product by its ID.")
@@ -55,16 +62,18 @@ public class ProductController {
     public ResponseEntity<?> deleteProduct(
             @PathVariable(name = "id") Long id
     ) {
-        return productService.delete(id);
+        ProductResponseDto delete = productService.delete(id);
+        return ResponseEntity.ok(delete);
     }
 
     @Operation(summary = "Search products", description = "Searches products by name and category.")
     @GetMapping("/search")
     public ResponseEntity<?> searchProduct(
-            @RequestParam(name = "name") String name,
-            @RequestParam(name = "category") String category
+            @RequestParam(name = "name", required = false) String name,
+            @RequestParam(name = "category", required = false) String category
     ) {
-        return productService.search(name, category);
+        List<ProductResponseDto> search = productService.search(name, category);
+        return ResponseEntity.ok(search);
     }
 
 

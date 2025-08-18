@@ -16,6 +16,7 @@ spring:
     baseline-on-migrate: true
     baseline-version: 1
 
+
 json:
   web:
     token:

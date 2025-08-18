@@ -26,7 +26,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public ResponseEntity<?> login(LoginDto loginDto) {
-        log.info("Login attempt for username: {}", loginDto.getUsername());
+
 
         try {
             User user = userRepository.findByUsername(loginDto.getUsername())

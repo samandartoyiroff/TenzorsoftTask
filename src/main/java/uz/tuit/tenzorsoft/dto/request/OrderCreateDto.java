@@ -1,9 +1,7 @@
 package uz.tuit.tenzorsoft.dto.request;
 
 import jakarta.validation.constraints.NotNull;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 import uz.tuit.tenzorsoft.annotations.ValidEmail;
 
 import java.math.BigDecimal;
@@ -12,6 +10,8 @@ import java.util.List;
 @Setter
 @Getter
 @ToString
+@AllArgsConstructor
+@NoArgsConstructor
 public class OrderCreateDto {
 
     @NotNull
@@ -21,9 +21,8 @@ public class OrderCreateDto {
     private String customerEmail;
 
     @NotNull
-    private BigDecimal totalAmount;
-
-    @NotNull
     private List<OrderItemCreateDto> listOrderItem;
 
+
 }
+

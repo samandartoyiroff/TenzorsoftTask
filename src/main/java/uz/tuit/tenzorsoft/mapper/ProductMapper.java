@@ -12,6 +12,6 @@ public interface ProductMapper {
 
     ProductResponseDto toDto(Product product);
 
-    List<ProductResponseDto> toDto(List<Product> products);
+    List<ProductResponseDto> toDtoList(List<Product> products);
 
 }

@@ -2,9 +2,7 @@ package uz.tuit.tenzorsoft.dto.response;
 
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import uz.tuit.tenzorsoft.model.OrderStatus;
 
@@ -15,6 +13,8 @@ import java.util.List;
 @Setter
 @Getter
 @ToString
+@AllArgsConstructor
+@NoArgsConstructor
 public class OrderResponseDto {
 
     private String id;
@@ -32,5 +32,7 @@ public class OrderResponseDto {
 
     private List<OrderItemResponseDto> orderItems;
 
-
+    public OrderResponseDto(String id) {
+        this.id = id;
+    }
 }

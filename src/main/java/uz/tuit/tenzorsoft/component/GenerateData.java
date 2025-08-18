@@ -3,15 +3,8 @@ package uz.tuit.tenzorsoft.component;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-import uz.tuit.tenzorsoft.domain.Role;
-import uz.tuit.tenzorsoft.domain.User;
-import uz.tuit.tenzorsoft.model.RoleName;
-import uz.tuit.tenzorsoft.repository.RoleRepository;
 import uz.tuit.tenzorsoft.repository.UserRepository;
-
-import java.util.Set;
 
 @Component
 @RequiredArgsConstructor
@@ -21,7 +14,6 @@ public class GenerateData implements CommandLineRunner {
 
     private final UserRepository userRepository;
 
-    private final RoleRepository roleRepository;
 
     @Value("${spring.jpa.hibernate.ddl-auto}")
     private String ddl;
